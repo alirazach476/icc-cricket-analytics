@@ -8,8 +8,8 @@ import './tvboard.css'
 import './design.css'
 import './matchview.css'
 import './fixtures.css'
-import './backdrop.css'
 import './champions.css'
+import './backdrop.css'
 
 createRoot(document.getElementById('root')).render(<App />)
 
