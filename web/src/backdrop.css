@@ -1,5 +1,27 @@
 /* ============ the whole page wears the tournament: artwork, stadium lights, overlays ============ */
 :root { --page-bg: none; }
+:root { --muted: #bcc9df; }
+/* Match scorecards keep artwork in the heading, never behind player statistics. */
+.matchcentre .mc-card.sc, .matchcentre .mc-card.sc .mc-table {
+  background: #171e30 !important;
+}
+.matchcentre .mc-card.sc .mc-table thead th { background: #222d43; color: #e1e9f7; font-size: 12px; }
+.matchcentre .mc-card.sc .mc-table { font-size: 15px; }
+.matchcentre .sc-head {
+  background: linear-gradient(90deg, rgba(12,18,32,.65), rgba(12,18,32,.48)), var(--page-bg) center / cover no-repeat;
+  color: #fff;
+}
+.matchcentre .mc-hero.sb {
+  background: linear-gradient(rgba(9,14,28,.55), rgba(9,14,28,.65)), var(--page-bg) center / cover no-repeat !important;
+}
+.sb-ticker { background: linear-gradient(90deg, rgba(9,14,28,.65), rgba(9,14,28,.5)), var(--page-bg) center / cover no-repeat; }
+.xi-stat, .sb-venue, .sb-meta span, .mc-chips span { color: #cbd6e9; font-size: 13px; }
+.mc-chips span { background: rgba(12,18,32,.88); }
+.section-title, .mc-h, .ch-hero { text-shadow: 0 2px 5px #000; }
+.section-sub { color: #d0dbed; text-shadow: 0 1px 4px #000; }
+.tablecard .tablecount, .tablecard .ghost { color: #d0dbed; }
+.tablecard table { font-size: 14px; }
+.tablecard table thead th { color: #dce6f7; font-size: 12px; }
 /* Playing XI lists use an opaque panel, without page artwork showing through. */
 .mc-card.sc.xi { background: #171e30 !important; }
 /* Artwork stays visible across the full card, including scorecard rows. */
