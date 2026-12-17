@@ -332,7 +332,7 @@ def logo_for(eid: str) -> str:
     public = here.parents[0] / "web" / "public"
     # serverless bundles drop public/ folders: the deploy step ships the list of logo files instead
     listed = here / "logo_files.json"
-    names = set(json.loads(listed.read_text())) if listed.exists() else None
+    names = set(json.loads(listed.read_text(encoding="utf-8-sig"))) if listed.exists() else None
     # Prefer the supplied WebP artwork when available, while retaining PNG support
     # for the rest of the tournament logo catalogue.
     for ext in ("webp", "png", "jpg", "jpeg"):
