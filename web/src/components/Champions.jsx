@@ -72,7 +72,7 @@ export default function Champions({ meta }) {
       </section>
 
       {groups.map((g) => (
-        <section className="ch-list" key={g.key}>
+        <section className="ch-list" key={g.key} style={g.current?.banner ? { '--page-bg': `url(${g.current.banner})` } : undefined}>
           <div className="ch-listhead">
             <img src={g.trophy} alt="" loading="lazy" />
             <div>

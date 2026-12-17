@@ -360,4 +360,17 @@ def mascot_for(eid: str) -> str | None:
 
 
 def banner_for(eid: str) -> str | None:
+    from urllib.parse import quote
+
+    # Original artwork supplied in the project's background pics folder.
+    artwork = {
+        **{f"asia-{y}": f"asia cup {y}.webp" for y in (2000, 2004, 2008, 2010, 2012, 2014, 2016, 2018, 2022, 2023, 2025)},
+        **{f"ct-{y}": f"icc champions trophy {y}.webp" for y in (2002, 2004, 2006, 2009, 2013, 2017, 2025)},
+        **{f"t20-{y}": f"icc t20 world cup {y} cover.webp" for y in (2007, 2009, 2010, 2012, 2014, 2016, 2021, 2022, 2024, 2026)},
+        **{f"odi-{y}": f"icc world cup {y} cover.webp" for y in (1999, 2003, 2007, 2011, 2015, 2019, 2023)},
+        **{f"wtc-{y}": f"icc world test championship {y}.webp" for y in (2021, 2023, 2025, 2027)},
+        "wc27-2027": "icc world cup 2027 cover.webp",
+    }
+    if eid in artwork:
+        return f"/backgrounds/{quote(artwork[eid])}"
     return f"/logos/{BANNERS[eid]}" if eid in BANNERS else None

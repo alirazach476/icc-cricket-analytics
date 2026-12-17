@@ -80,7 +80,7 @@ export default function App() {
   // the whole page wears the selected tournament's artwork
   useEffect(() => {
     document.documentElement.style.setProperty('--edition-mark', edition && edition.logo ? `url(${edition.logo})` : 'none')
-    document.documentElement.style.setProperty('--page-bg', edition && edition.banner ? `url(${edition.banner})` : 'url(/bg-wc2023.jpg)')
+    document.documentElement.style.setProperty('--page-bg', edition && edition.banner ? `url(${edition.banner})` : 'url(/backgrounds/icc%20world%20cup%202023%20cover.webp)')
   }, [edition])
   const recolor = useMemo(() => (meta ? makeRecolor(meta.base_slots, theme) : (x) => x), [meta, theme])
   const template = useMemo(() => (meta ? recolor(meta.template) : null), [meta, recolor])
