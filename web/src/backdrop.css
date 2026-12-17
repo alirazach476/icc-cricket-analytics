@@ -12,7 +12,7 @@
 .edbg { opacity: .65 !important; mask-image: none !important; -webkit-mask-image: none !important; }
 body { background: var(--bg); }
 body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background-image: var(--page-bg); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 1; filter: saturate(1.1) brightness(1); transition: background-image .4s; }
+  background-image: var(--page-bg); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 1; filter: saturate(1.1) brightness(.8); transition: background-image .4s; }
 body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 30%, transparent) 0%, color-mix(in srgb, var(--bg) 48%, transparent) 55%, color-mix(in srgb, var(--bg) 66%, transparent) 100%); }
 .main { background: transparent; }
