@@ -1,5 +1,15 @@
 /* ============ the whole page wears the tournament: artwork, stadium lights, overlays ============ */
 :root { --page-bg: none; }
+/* Artwork stays visible across the full card, including scorecard rows. */
+.tablecard, .mc-card:has(table), .md table {
+  background: linear-gradient(rgba(9,14,28,.58), rgba(9,14,28,.68)), var(--page-bg) center / cover no-repeat !important;
+}
+.mc-card:has(table) .mc-table { background: transparent; }
+.mc-card:has(table) .mc-table tbody td { background-color: rgba(9,14,28,.12); }
+.gcard {
+  background: linear-gradient(180deg, rgba(9,14,28,.12), rgba(9,14,28,.35) 45%, rgba(9,14,28,.94) 78%), var(--card-art) center top / cover no-repeat !important;
+}
+.edbg { opacity: .65 !important; mask-image: none !important; -webkit-mask-image: none !important; }
 body { background: var(--bg); }
 body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background-image: var(--page-bg); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 1; filter: saturate(1.1) brightness(1); transition: background-image .4s; }

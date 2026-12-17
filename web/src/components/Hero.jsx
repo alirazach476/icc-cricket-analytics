@@ -74,7 +74,7 @@ export function Gallery({ comp, onSelect }) {
           <div className="section-sub">Pick a tournament to open its own page, filters and colour theme.</div>
           <div className="gallerygrid">
             {list.map((e) => (
-              <button key={e.id} className="gcard" onClick={() => onSelect(e.id)} style={{ '--gp': e.theme.primary, '--gs': e.theme.secondary, '--gbg': e.theme.bg }}>
+              <button key={e.id} className="gcard" onClick={() => onSelect(e.id)} style={{ '--gp': e.theme.primary, '--gs': e.theme.secondary, '--gbg': e.theme.bg, '--card-art': `url("${e.banner || e.logo}")` }}>
                 <LogoTile e={e} size={96} />
                 <div className="gyear">{e.label || e.year}</div>
                 <div className="gname">{e.host || ''}</div>
