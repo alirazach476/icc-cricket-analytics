@@ -1,5 +1,7 @@
 /* ============ the whole page wears the tournament: artwork, stadium lights, overlays ============ */
 :root { --page-bg: none; }
+/* Playing XI lists use an opaque panel, without page artwork showing through. */
+.mc-card.sc.xi { background: #171e30 !important; }
 /* Artwork stays visible across the full card, including scorecard rows. */
 .tablecard, .mc-card:has(table) {
   background: transparent !important;
