@@ -20,6 +20,21 @@ body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 
 /* the selected edition's logo as a large, dull watermark behind the page */
 .bgmark { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--edition-mark, none); background-repeat: no-repeat; background-position: 78% 62%; background-size: min(46vw, 560px); opacity: .09; filter: grayscale(.4); }
+
+/* Reuse the selected edition artwork in the logo tile, like a broadcast card. */
+.edition > .logotile { position: relative; overflow: hidden; isolation: isolate;
+  background-image: linear-gradient(rgba(255,255,255,.78), rgba(255,255,255,.78)), var(--page-bg, none);
+  background-size: cover; background-position: center; }
+.edition > .logotile::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.72)); }
+.edition > .logotile img { position: relative; z-index: 1; }
+
+/* The navigation logo also carries the active tournament image subtly behind it. */
+.brand { position: relative; overflow: hidden; isolation: isolate; border-radius: 16px; }
+.brand::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(120deg, rgba(9,14,30,.8), rgba(9,14,30,.38)), var(--page-bg, none) center / cover no-repeat;
+  opacity: .75; }
+.brand > * { position: relative; z-index: 1; }
 /* the edition's mascot stands on the right of its banner, next to the logo */
 .edition { position: relative; }
 .edmascot { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); height: calc(100% - 36px); max-height: 190px; width: auto; max-width: 240px; object-fit: contain; background: #fff; border-radius: 20px; padding: 6px; z-index: 1; box-shadow: 0 8px 22px rgba(0,0,0,.4); pointer-events: none; }

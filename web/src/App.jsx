@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Home, Trophy, User, Shield, Users, Swords, Target, FlaskConical, Brain, Database, ScrollText, Loader2, SlidersHorizontal } from 'lucide-react'
 import { getMeta, getPage } from './api.js'
+import Champions from './components/Champions.jsx'
 import MatchView from './components/MatchView.jsx'
 import { setFlags } from './components/Flag.jsx'
 import { applyTheme, makeRecolor } from './theme.js'
@@ -62,6 +63,7 @@ export default function App() {
 
   const allEditions = useMemo(() => (meta ? meta.competitions.flatMap((c) => c.editions) : []), [meta])
   const isMatch = route.slug.startsWith('match/')
+  const isChamp = route.slug === 'champions'
   const matchId = isMatch ? route.slug.slice(6) : null
   const edId = route.edition || (isMatch ? matchEdId : null)
   const edition = useMemo(() => allEditions.find((e) => e.id === edId) || null, [allEditions, edId])
@@ -106,13 +108,13 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!meta || !comp || isMatch) return
+    if (!meta || !comp || isMatch || isChamp) return
     if (!pages.includes(route.slug)) {
       go('home', route.edition, comp.code)
       return
     }
     load(route.slug, route.edition, dc)
-  }, [meta, comp, dc, pages, isMatch, route.slug, route.edition, load, go])
+  }, [meta, comp, dc, pages, isMatch, isChamp, route.slug, route.edition, load, go])
 
   const setWidget = useCallback(
     (wid, value) => {
@@ -211,6 +213,9 @@ export default function App() {
                 </a>
               )
             })}
+            <a className={isChamp ? 'navitem on' : 'navitem'} href="#/champions">
+              <Trophy size={18} /> <span>Champions</span>
+            </a>
           </nav>
           {edition && (
             <div className="navedition">
@@ -230,7 +235,9 @@ export default function App() {
         </aside>
 
         <main className="main">
-          {isMatch ? (
+          {isChamp ? (
+            <Champions meta={meta} />
+          ) : isMatch ? (
             <MatchView key={matchId} id={matchId} comp={route.comp} onEdition={setMatchEdId} onBack={back} go={go} />
           ) : (
             <>

@@ -333,8 +333,14 @@ def logo_for(eid: str) -> str:
     # serverless bundles drop public/ folders: the deploy step ships the list of logo files instead
     listed = here / "logo_files.json"
     names = set(json.loads(listed.read_text())) if listed.exists() else None
-    ok = f"{eid}.png" in names if names is not None else (public / "logos" / f"{eid}.png").exists()
-    return f"/logos/{eid}.png" if ok else "/icc-logo.png"
+    # Prefer the supplied WebP artwork when available, while retaining PNG support
+    # for the rest of the tournament logo catalogue.
+    for ext in ("webp", "png", "jpg", "jpeg"):
+        name = f"{eid}.{ext}"
+        ok = name in names if names is not None else (public / "logos" / name).exists()
+        if ok:
+            return f"/logos/{name}"
+    return "/icc-logo.png"
 
 
 def mascot_for(eid: str) -> str | None:
