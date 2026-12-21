@@ -247,7 +247,11 @@
 .b-tilerow { display: flex; justify-content: center; gap: 6px; }
 .b-tile { width: calc((100% - (var(--per, 6) - 1) * 6px) / var(--per, 6)); min-width: 0; max-width: 112px; display: flex; flex-direction: column; border-radius: 5px; overflow: hidden; background: var(--b-tile); border: 2px solid var(--b-tileBorder); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
 .b-photo { position: relative; aspect-ratio: 1 / .92; display: grid; place-items: end center; overflow: hidden; }
-.b-sil { width: 74%; height: auto; fill: var(--b-photo); }
+.b-sil { width: 74%; height: auto; fill: var(--b-photo); overflow: visible; }
+.b-sil .shirt { fill: var(--kit, var(--b-photo)); }
+.b-sil .shade { fill: rgba(0, 0, 0, .16); }
+.b-sil .trim { fill: var(--trim, transparent); }
+.b-sil .stripe { fill: none; stroke: var(--trim, transparent); stroke-width: 2.4; stroke-linecap: round; }
 .b-badge { position: absolute; top: 4px; font-size: 10px; font-weight: 900; line-height: 1; padding: 3px 5px; border-radius: 999px; background: #f5c518; color: #1a1a1a; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
 .b-badge.c { right: 4px; }
 .b-badge.wk { left: 4px; background: #ffffff; }

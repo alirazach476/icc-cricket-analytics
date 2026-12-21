@@ -2,6 +2,7 @@ import React from 'react'
 import { stageInfo } from '../stage.js'
 import { skinFor, skinStyle } from '../broadcast.js'
 import { boardLogo } from '../boards.js'
+import { teamKit } from '../teamColors.js'
 import Flag from './Flag.jsx'
 
 // Broadcast-style batting, bowling and line-up graphics built the way each edition's TV graphics were
@@ -40,11 +41,15 @@ const Gloves = () => (
     <path fill="currentColor" d="M4 10V5.5a1.5 1.5 0 0 1 3 0V10h.6V3.5a1.5 1.5 0 0 1 3 0V10h.6V4.5a1.5 1.5 0 0 1 3 0V12l1.6-2a1.6 1.6 0 0 1 2.5 2l-3.3 5.2A6 6 0 0 1 9 20H8a4 4 0 0 1-4-4z" />
   </svg>
 )
-// the anonymous player silhouette broadcasters use when no photo is shown
+// the anonymous player silhouette broadcasters use when no photo is shown, wearing the side's playing shirt
 const Silhouette = () => (
   <svg className="b-sil" viewBox="0 0 60 64" aria-hidden="true">
-    <circle cx="30" cy="22" r="13" />
-    <path d="M4 64c1-15 11-23 26-23s25 8 26 23z" />
+    <rect className="skin" x="25.5" y="29" width="9" height="11" rx="3" />
+    <circle className="skin" cx="30" cy="20" r="12.5" />
+    <path className="shirt" d="M3 64c.8-13.5 8.6-21.6 19.6-23.6L30 47l7.4-6.6C48.4 42.4 56.2 50.5 57 64z" />
+    <path className="shade" d="M3.6 58h52.8l.6 6H3z" />
+    <path className="trim" d="M22.6 40.4 30 47l7.4-6.6 2.6.6L30 50.2 20 41z" />
+    <path className="stripe" d="M8.5 51.5c3.4-4.6 7.6-7.4 12.4-8.6M51.5 51.5c-3.4-4.6-7.6-7.4-12.4-8.6" />
   </svg>
 )
 
@@ -577,7 +582,7 @@ function RoleIcon({ p }) {
   return <Bat />
 }
 
-function Tile({ p, skin }) {
+function Tile({ p, skin, kit }) {
   const cap = (skin.xi && skin.xi.cap) || 'role'
   const kind = p.bowl_kind && (p.role === 'bowler' || p.role === 'all-rounder') ? p.bowl_kind.toUpperCase() : null
   const label = skin.label || 'BATSMAN'
@@ -591,7 +596,7 @@ function Tile({ p, skin }) {
   }
   return (
     <div className="b-tile">
-      <div className="b-photo">
+      <div className="b-photo" style={kit && { '--kit': kit[0], '--trim': kit[1] }}>
         <Silhouette />
         {p.captain && <span className="b-badge c" title="Captain">C</span>}
         {p.keeper && <span className="b-badge wk" title="Wicketkeeper">WK</span>}
@@ -629,13 +634,14 @@ function XiFoot({ d, t, skin }) {
   return <div className="b-xifoot">{d.toss ? up(d.toss) : `${up(t.team)} PLAYING XI`}</div>
 }
 
-function Tiles({ players, skin }) {
+function Tiles({ players, skin, team }) {
+  const kit = teamKit(team)
   const rows = (skin.xi && skin.xi.rows) || [6, 5]
   if (rows === 'order') {
     const g = [['TOP ORDER', players.slice(0, 3)], ['MIDDLE ORDER', players.slice(3, 7)], ['LOWER ORDER', players.slice(7)]]
     const Group = ({ label, ps }) => (
       <div className="b-group">
-        <div className="b-tilerow">{ps.map((p) => <Tile key={p.name} p={p} skin={skin} />)}</div>
+        <div className="b-tilerow">{ps.map((p) => <Tile key={p.name} p={p} skin={skin} kit={kit} />)}</div>
         <div className="b-grouplabel">{label}</div>
       </div>
     )
@@ -657,7 +663,7 @@ function Tiles({ players, skin }) {
   const per = Math.max(...rows)
   return (
     <div className={`b-tiles per-${per}`} style={{ '--per': per }}>
-      {out.map((r, ix) => <div className="b-tilerow" key={ix}>{r.map((p) => <Tile key={p.name} p={p} skin={skin} />)}</div>)}
+      {out.map((r, ix) => <div className="b-tilerow" key={ix}>{r.map((p) => <Tile key={p.name} p={p} skin={skin} kit={kit} />)}</div>)}
     </div>
   )
 }
@@ -676,7 +682,7 @@ export function BroadcastXI({ d }) {
           return (
             <div className={`bcast xi f-${skin.font} h-${xh.type} cap-${(skin.xi && skin.xi.cap) || 'role'}`} style={skinStyle(skin)} key={t.team}>
               <Frame d={d} skin={skin} active={t.team} other={other} left={t.team} right={other} kind="xi" foot={<XiFoot d={d} t={t} skin={skin} />}>
-                <Tiles players={t.players} skin={skin} />
+                <Tiles players={t.players} skin={skin} team={t.team} />
                 {t.players.length > 11 && <div className="b-note">{t.players.length} players recorded (incl. a substitute)</div>}
               </Frame>
             </div>
