@@ -9,6 +9,7 @@ import './design.css'
 import './matchview.css'
 import './fixtures.css'
 import './champions.css'
+import './broadcast.css'
 import './backdrop.css'
 
 createRoot(document.getElementById('root')).render(<App />)

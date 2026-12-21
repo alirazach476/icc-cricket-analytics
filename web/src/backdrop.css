@@ -24,25 +24,27 @@
 .tablecard table thead th { color: #dce6f7; font-size: 12px; }
 /* Playing XI lists use an opaque panel, without page artwork showing through. */
 .mc-card.sc.xi { background: #171e30 !important; }
-/* Artwork stays visible across the full card, including scorecard rows. */
-.tablecard, .mc-card:has(table) {
-  background: transparent !important;
-}
-/* Apply to the table itself so every table receives artwork, regardless of wrapper. */
+/* Keep the cover art on the scorecard top bar only. Tables use a faint logo mark. */
+.tablecard, .mc-card:has(table) { background: rgba(13,19,34,.94) !important; }
 table, .tablecard table, .mc-card:has(table) .mc-table {
-  background: linear-gradient(rgba(9,14,28,.50), rgba(9,14,28,.56)), var(--page-bg, url('/backgrounds/icc%20world%20cup%202023%20cover.webp')) center / cover no-repeat !important;
+  position: relative;
+  background-color: rgba(15,21,37,.96) !important;
+  background-image: var(--edition-mark, none) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: min(28vw, 320px) auto !important;
   color: #f4f7ff;
 }
-table tbody td { background: rgba(9,14,28,.04) !important; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
-table tbody tr:nth-child(even) td { background: rgba(255,255,255,.06) !important; }
-table tbody tr:hover td { background: rgba(42,150,190,.2) !important; }
+table tbody td { background: rgba(9,14,28,.84) !important; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+table tbody tr:nth-child(even) td { background: rgba(20,28,47,.88) !important; }
+table tbody tr:hover td { background: rgba(42,150,190,.3) !important; }
 .gcard {
   background: linear-gradient(180deg, rgba(9,14,28,.12), rgba(9,14,28,.35) 45%, rgba(9,14,28,.94) 78%), var(--card-art) center top / cover no-repeat !important;
 }
 .edbg { opacity: .65 !important; mask-image: none !important; -webkit-mask-image: none !important; }
 body { background: var(--bg); }
 body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background-image: var(--page-bg); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 1; filter: saturate(1.1) brightness(.8); transition: background-image .4s; }
+  background-image: var(--page-bg); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: .62; filter: saturate(.72) brightness(.48); transition: background-image .4s; }
 body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 30%, transparent) 0%, color-mix(in srgb, var(--bg) 48%, transparent) 55%, color-mix(in srgb, var(--bg) 66%, transparent) 100%); }
 .main { background: transparent; }
@@ -59,7 +61,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 @media (max-width: 700px) { .pt { width: 24px !important; height: 24px !important; font-size: 9px; margin-right: 6px; } }
 
 /* the selected edition's logo as a large, dull watermark behind the page */
-.bgmark { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--edition-mark, none); background-repeat: no-repeat; background-position: 78% 62%; background-size: min(46vw, 560px); opacity: .09; filter: grayscale(.4); }
+.bgmark { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--edition-mark, none); background-repeat: no-repeat; background-position: 78% 62%; background-size: min(46vw, 560px); opacity: .04; filter: grayscale(.4); }
 
 /* Reuse the selected edition artwork in the logo tile, like a broadcast card. */
 .edition > .logotile { position: relative; overflow: hidden; isolation: isolate;

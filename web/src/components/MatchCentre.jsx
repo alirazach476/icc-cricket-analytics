@@ -10,7 +10,8 @@ function PName({ name }) {
   const { openPlayer } = useDash() || {}
   return openPlayer ? <button className="plink" title="Open player profile" onClick={() => openPlayer(name)}>{name}</button> : <>{name}</>
 }
-import TvBoards from './TvBoard.jsx'
+import { BroadcastBoards, BroadcastXI } from './Broadcast.jsx'
+import { boardLogo } from '../boards.js'
 import MatchAnalysis from './MatchAnalysis.jsx'
 
 const dash = (v) => (v === null || v === undefined || v === '' ? '–' : v)
@@ -53,17 +54,25 @@ function Spark({ overs, color }) {
 
 function Band({ t, d, overs, right }) {
   const color = teamColor(t.name)
-  const last = t.innings[t.innings.length - 1]
+  // the match score is the main innings; a super over (tie-breaker) is shown underneath, never in its place
+  const isSuper = (x) => (d.innings.find((i) => i.n === x.n) || {}).super_over
+  const main = t.innings.filter((x) => !isSuper(x))
+  const supers = t.innings.filter(isSuper)
+  const last = main[main.length - 1]
   const inn = d.innings.find((i) => last && i.n === last.n)
   const rr = inn && inn.run_rate
+  const sc = (i) => `${i.runs}${i.wickets !== null && i.wickets < 10 ? `/${i.wickets}` : ''}`
   return (
     <div className={`sb-band ${t.winner ? 'win' : ''}`} style={{ '--tc': color }}>
-      <div className="sb-flag"><Flag team={t.name} h={46} className="mc-flag" /></div>
+      <div className="sb-flag">
+        {boardLogo(t.name) ? <img className="sb-boardlogo" src={boardLogo(t.name)} alt={`${t.name} cricket board logo`} /> : <Flag team={t.name} h={46} className="mc-flag" />}
+      </div>
       <div className="sb-name">
         <b>{t.name}</b>
         <span>
           {t.winner && <em className="sb-won"><Crown size={12} /> WINNER</em>}
-          {t.innings.length > 1 ? t.innings.slice(0, -1).map((i) => `${i.runs}${i.wickets < 10 ? `/${i.wickets}` : ''}`).join(' & ') + ' &' : inn && inn.target ? 'chasing' : inn ? 'batted first' : ''}
+          {main.length > 1 ? main.slice(0, -1).map(sc).join(' & ') + ' &' : inn && inn.target ? 'chasing' : inn ? 'batted first' : ''}
+          {supers.length > 0 && <em className="sb-super">Super over{supers.length > 1 ? 's' : ''}: {supers.map(sc).join(', ')}</em>}
         </span>
       </div>
       <div className="sb-score">
@@ -101,17 +110,19 @@ function Hero({ d }) {
   }
   const ed = d.edition
   const th = ed && ed.theme
+  // a final carries its own final-match logo instead of the tournament logo
+  const logo = ed ? ed.final_logo || ed.logo : null
   // the scoreboard carries its tournament's own colours and logo
   const brand = th
     ? { '--primary': th.primary, '--secondary': th.secondary, '--tertiary': th.tertiary, '--bg': th.bg, '--panel': mix(th.bg, '#ffffff', 0.06), '--panel2': mix(th.bg, '#ffffff', 0.11), '--border': mix(th.bg, '#ffffff', 0.17) }
     : undefined
   return (
     <section className={`mc-hero sb kind-${d.result_kind}`} style={brand}>
-      {ed && <img className="sb-watermark" src={ed.logo} alt="" aria-hidden="true" />}
+      {ed && <img className="sb-watermark" src={logo} alt="" aria-hidden="true" />}
       <div className="sb-ticker">
         {ed && (
-          <span className="sb-logo">
-            <img src={ed.logo} alt={`${d.tournament} logo`} />
+          <span className={`sb-logo ${ed.final_logo ? 'final' : ''}`}>
+            <img src={logo} alt={`${d.tournament}${ed.final_logo ? ' final' : ''} logo`} />
           </span>
         )}
         <span className="sb-tournament">{d.tournament}</span>
@@ -457,38 +468,6 @@ function Info_({ d }) {
   )
 }
 
-function PlayingXI({ d }) {
-  const L = (d.lineups || []).filter((t) => t.players.length)
-  if (!L.length) return null
-  return (
-    <section className="mc-section">
-      <h3 className="mc-h">Playing XI</h3>
-      <div className="xi-grid">
-        {L.map((t) => (
-          <div className="mc-card sc xi" key={t.team} style={{ '--sc': teamColor(t.team) }}>
-            <div className="sc-head">
-              <Flag team={t.team} h={20} />
-              <span className="sc-team">{t.team}</span>
-              <span className="sc-total">{t.players.length} <small>players</small></span>
-            </div>
-            <ol className="xi-list">
-              {t.players.map((p, i) => (
-                <li key={p.name}>
-                  <span className="ord">{i + 1}</span>
-                  <Portrait name={p.name} team={t.team} />
-                  <b><PName name={p.name} /></b>
-                  <span className="xi-stat">{[p.bat, p.bowl ? `bowl ${p.bowl}` : null, p.field ? `${p.field} ct/ro/st` : null].filter(Boolean).join(' · ') || '–'}</span>
-                </li>
-              ))}
-            </ol>
-            {t.players.length !== 11 && <p className="mc-note"><Info size={14} /> {t.players.length} players are recorded for this side{t.players.length > 11 ? ' (including a substitute)' : ', so the full XI is not available'}.</p>}
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 export default function MatchCentre({ d, charts }) {
   const view = useMemo(() => d, [d])
   if (!view) return <div className="alert warning">This match could not be loaded.</div>
@@ -498,12 +477,12 @@ export default function MatchCentre({ d, charts }) {
       <MatchAnalysis groups={charts} />
       <Stats stats={view.stats} />
       {view.bbb_note && <p className="mc-note"><Info size={14} /> {view.bbb_note}</p>}
-      <TvBoards d={view} />
+      <BroadcastBoards d={view} />
       {view.innings.length === 0 && (
         <div className="mc-card"><div className="mc-empty"><Trophy size={16} /> No innings were played in this match, so there is no scorecard.</div></div>
       )}
       
-      <PlayingXI d={view} />
+      <BroadcastXI d={view} />
       <Scorecard d={view} />
       <BallByBall d={view} />
       <Info_ d={view} />

@@ -282,3 +282,21 @@ tr.link:hover td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
 .comptab:hover { transform: translateY(-2px); border-color: var(--primary); }
 .comptab.on { background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 35%, var(--bg)), color-mix(in srgb, var(--secondary) 28%, var(--bg))); border-color: var(--primary); box-shadow: 0 10px 26px color-mix(in srgb, var(--primary) 28%, transparent); }
 .railitem .soon { position: absolute; top: 0; right: 0; z-index: 2; background: var(--primary); color: #111; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; }
+
+/* ============ page sections: a page's main tabs, lifted into a large bar at the top of the page ============ */
+.secnav { position: sticky; top: 92px; z-index: 15; display: flex; align-items: center; gap: 14px; margin: 4px 0 10px; padding: 10px 12px;
+  border-radius: 18px; background: color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border)); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
+.secnav-k { flex: none; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--tertiary); }
+.secnav-list { flex: 1; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; }
+.secnav-list button { display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--text);
+  min-width: 0; padding: 12px 14px; border-radius: 12px; cursor: pointer; background: color-mix(in srgb, var(--panel2) 85%, transparent); border: 1px solid var(--border);
+  transition: background .15s, border-color .15s, transform .15s; white-space: nowrap; }
+.secnav-list button svg { color: var(--tertiary); flex: none; }
+.secnav-list button span { overflow: hidden; text-overflow: ellipsis; }
+.secnav-list button:hover { border-color: var(--primary); transform: translateY(-1px); }
+.secnav-list button.on { color: #04101a; border-color: transparent; background: linear-gradient(90deg, var(--primary), var(--secondary)); box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 35%, transparent); }
+.secnav-list button.on svg { color: #04101a; }
+.secpanel { scroll-margin-top: 190px; animation: secIn .25s ease both; }
+@keyframes secIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) { .secnav { top: 86px; } .secnav-k { display: none; } .secnav-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .secnav-list button { font-size: 13px; padding: 10px; } }

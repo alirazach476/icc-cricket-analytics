@@ -332,6 +332,7 @@ def _edition(h: dict) -> dict | None:
             "name": h["tournament_name"],
             "logo": E.logo_for(eid),
             "banner": E.banner_for(eid),
+            "final_logo": E.final_logo_for(eid) if str(h.get("stage") or "") == "Final" else None,
             "theme": {k: th[k] for k in ("primary", "secondary", "tertiary", "bg")},
         }
     except Exception:  # noqa: BLE001 - branding must never stop a scoreboard from loading
@@ -380,6 +381,32 @@ def _shortfall_note(mid: str) -> str | None:
     return None
 
 
+def _squad_role(s) -> dict:
+    """Broadcast-style role label, captain / keeper flags and seam-or-spin from a squad row (empty when unknown)."""
+    if s is None:
+        return {}
+    role = str(s.playing_role or "").lower()
+    label = (
+        "keeper" if "wicketkeeper" in role
+        else "all-rounder" if "allrounder" in role or "all-rounder" in role
+        else "bowler" if role == "bowler"
+        else "batter" if "batter" in role
+        else None
+    )
+    style = str(s.bowling_style or "").lower()
+    kind = (
+        "spin" if any(w in style for w in ("spin", "break", "orthodox", "googly", "chinaman", "wrist", "finger"))
+        else "seam" if any(w in style for w in ("fast", "medium", "seam", "pace"))
+        else None
+    )
+    return {
+        "role": label,
+        "captain": bool(s.is_captain) if s.is_captain == s.is_captain else False,
+        "keeper": bool(s.is_wicketkeeper) if s.is_wicketkeeper == s.is_wicketkeeper else False,
+        "bowl_kind": kind,
+    }
+
+
 def _lineups(mid: str, h: dict) -> list[dict]:
     """Players recorded for each side (the playing XI plus any recorded substitute)."""
     df = run(
@@ -388,22 +415,71 @@ def _lineups(mid: str, h: dict) -> list[dict]:
         "from gold.fact_player_performances p left join gold.dim_players d on d.player_id = p.player_id where p.match_id = ?",
         (mid,),
     )
+    # playing role, captain and keeper come from the official squad list of the tournament, where one was collected
+    try:
+        sq = run(
+            "select player_id, team_id, full_name, playing_role, is_captain, is_wicketkeeper, bowling_style, is_withdrawn "
+            "from gold.fact_squads where tournament_id = ?",
+            (h["tournament_id"],),
+        )
+        squad = {r.player_id: r for r in sq.itertuples()}
+    except Exception:  # noqa: BLE001 - a competition without squad lists still shows its XI
+        squad = {}
     out = []
     for tid, name in ((h["team1_id"], h["t1n"]), (h["team2_id"], h["t2n"])):
         g = df[df["team_id"] == tid].copy()
         g["_o"] = g["batting_position"].fillna(99)
         g = g.sort_values(["_o", "full_name"])
-        players = []
+        # a Test has one performance row per innings: one entry per player, the innings joined with "&"
+        by_id: dict = {}
         for r in g.itertuples():
-            players.append({
-                "name": r.full_name or str(r.player_id),
-                "pos": _num(r.batting_position),
-                "bat": f"{int(r.runs)}{'' if r.is_out else '*'} ({int(r.balls_faced)})" if r.did_bat and _num(r.runs) is not None else ("did not bat" if not r.did_bat else None),
-                "bowl": f"{int(r.wickets or 0)}/{int(r.runs_conceded)} ({cricket_overs(int(r.balls_bowled))})" if r.did_bowl and _num(r.balls_bowled) is not None and _num(r.runs_conceded) is not None else None,
-                "field": int((r.catches or 0) + (r.stumpings or 0) + (r.run_outs or 0)) or None,
-            })
-        out.append({"team": name, "players": players})
+            bat = f"{int(r.runs)}{'' if r.is_out else '*'} ({int(r.balls_faced)})" if r.did_bat and _num(r.runs) is not None else None
+            bowl = f"{int(r.wickets or 0)}/{int(r.runs_conceded)} ({cricket_overs(int(r.balls_bowled))})" if r.did_bowl and _num(r.balls_bowled) is not None and _num(r.runs_conceded) is not None else None
+            field = int((r.catches or 0) + (r.stumpings or 0) + (r.run_outs or 0))
+            p = by_id.get(r.player_id)
+            if p is None:
+                by_id[r.player_id] = {
+                    "name": r.full_name or str(r.player_id),
+                    "pos": _num(r.batting_position),
+                    "_bat": [bat] if bat else [], "_bowl": [bowl] if bowl else [], "field": field or None,
+                    **_squad_role(squad.get(r.player_id)),
+                }
+            else:
+                if bat:
+                    p["_bat"].append(bat)
+                if bowl:
+                    p["_bowl"].append(bowl)
+                p["field"] = ((p["field"] or 0) + field) or None
+        players = []
+        for p in by_id.values():
+            p["bat"] = " & ".join(p.pop("_bat")) or "did not bat"
+            p["bowl"] = " & ".join(p.pop("_bowl")) or None
+            players.append(p)
+        if len(players) > 11:  # substitute fielders appear in the data with no part in the XI's batting or bowling
+            players = [p for p in players if p["pos"] is not None or p["bowl"]] or players
+        _one_keeper(players)
+        # squad members not in this XI ("squad members not playing today" on the line-up graphic)
+        bench = [r.full_name for r in squad.values() if r.team_id == tid and r.player_id not in by_id and not r.is_withdrawn and r.full_name]
+        out.append({"team": name, "players": players, "bench": bench})
     return out
+
+
+def _one_keeper(players: list[dict]) -> None:
+    """Squads often list several wicketkeeper-batters; only the side's designated keeper is shown as KEEPER.
+
+    The keeper is the player flagged as wicketkeeper in the squad list; failing that, the only wicketkeeper-batter
+    in the XI. When it cannot be told, nobody is marked (the others are shown as batters).
+    """
+    flagged = [p for p in players if p.get("keeper")]
+    wk_role = [p for p in players if p.get("role") == "keeper"]
+    keeper = flagged[0] if len(flagged) == 1 else wk_role[0] if not flagged and len(wk_role) == 1 else None
+    for p in players:
+        is_k = p is keeper
+        p["keeper"] = is_k
+        if p.get("role") == "keeper" and not is_k:
+            p["role"] = "batter"
+        if is_k:
+            p["role"] = "keeper"
 
 
 def payload(mid: str) -> dict | None:

@@ -343,20 +343,33 @@ def logo_for(eid: str) -> str:
     return "/icc-logo.png"
 
 
-def mascot_for(eid: str) -> str | None:
-    """The edition's mascot picture if one is in web/public/mascots (any web image type)."""
+def _public_asset(folder: str, eid: str) -> str | None:
+    """``/<folder>/<eid>.<ext>`` if that picture is in web/public/<folder> (any web image type).
+
+    Serverless bundles drop public/, so the deploy step ships ``<folder>_files.json`` with the file names instead.
+    """
+    import json
     from pathlib import Path
 
-    import json
-
     here = Path(__file__).resolve().parent
-    listed = here / "mascot_files.json"  # serverless bundles drop public/: the deploy step ships the list
-    d = here.parents[0] / "web" / "public" / "mascots"
+    listed = here / f"{folder}_files.json"
+    names = set(json.loads(listed.read_text())) if listed.exists() else None
+    d = here.parents[0] / "web" / "public" / folder
     for ext in ("webp", "png", "jpg"):
         name = f"{eid}.{ext}"
-        if name in json.loads(listed.read_text()) if listed.exists() else (d / name).exists():
-            return f"/mascots/{name}"
+        if (name in names) if names is not None else (d / name).exists():
+            return f"/{folder}/{name}"
     return None
+
+
+def mascot_for(eid: str) -> str | None:
+    """The edition's mascot picture (web/public/mascots)."""
+    return _public_asset("mascots", eid)
+
+
+def final_logo_for(eid: str) -> str | None:
+    """The edition's own final-match logo (web/public/finals), shown on the final's match page."""
+    return _public_asset("finals", eid)
 
 
 def banner_for(eid: str) -> str | None:

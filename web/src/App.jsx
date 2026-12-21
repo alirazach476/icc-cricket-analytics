@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Home, Trophy, User, Shield, Users, Swords, Target, FlaskConical, Brain, Database, ScrollText, Loader2, SlidersHorizontal } from 'lucide-react'
+import { Home, Trophy, User, Shield, Users, Swords, Target, FlaskConical, Brain, Database, ScrollText, Loader2, SlidersHorizontal, LayoutGrid, ListOrdered, Award, BarChart3, CircleDot, Activity, Table2, LineChart } from 'lucide-react'
 import { getMeta, getPage } from './api.js'
 import Champions from './components/Champions.jsx'
 import MatchView from './components/MatchView.jsx'
@@ -20,6 +20,33 @@ function readHash() {
   return { slug: path || 'home', edition: q.get('e') || null, comp: q.get('c') || 'wc' }
 }
 
+// a page's main tabs are lifted into a large section bar at the top of the page, so every section is
+// visible without scrolling down to find the tab strip
+const SECTION_ICON = [
+  [/overview|summary/i, LayoutGrid], [/standing|table|points/i, ListOrdered], [/result|fixture|match/i, Swords], [/award/i, Award],
+  [/bowling/i, CircleDot], [/batting/i, Target], [/statistic|stats/i, BarChart3], [/trend|history|timeline/i, LineChart],
+  [/profile|player/i, User], [/team|squad/i, Users], [/data|quality/i, Table2],
+]
+const sectionIcon = (label) => (SECTION_ICON.find(([re]) => re.test(label)) || [null, Activity])[1]
+
+function SectionNav({ labels, active, onPick }) {
+  return (
+    <nav className="secnav" aria-label="Page sections">
+      <span className="secnav-k">Sections</span>
+      <div className="secnav-list" role="tablist" style={{ '--cols': labels.length > 6 ? Math.ceil(labels.length / 2) : labels.length }}>
+        {labels.map((l, k) => {
+          const Icon = sectionIcon(l)
+          return (
+            <button key={l} role="tab" aria-selected={k === active} className={k === active ? 'on' : ''} onClick={() => onPick(k)}>
+              <Icon size={17} /> <span>{l}</span>
+            </button>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
 const hashFor = (slug, edition, comp) => {
   const q = []
   if (comp && comp !== 'wc') q.push(`c=${comp}`)
@@ -35,6 +62,8 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState(null)
   const [matchEdId, setMatchEdId] = useState(null)
+  const [sec, setSec] = useState(0)
+  const secTop = useRef(null)
   const states = useRef({})
   const reqId = useRef(0)
   const abort = useRef(null)
@@ -52,6 +81,7 @@ export default function App() {
   useEffect(() => {
     try { window.history.scrollRestoration = 'manual' } catch { /* older browsers */ }
   }, [])
+  useEffect(() => setSec(0), [route.slug, route.edition, route.comp])
   useEffect(() => {
     window.scrollTo(0, 0)
     document.querySelectorAll('.main, main, .content').forEach((el) => { el.scrollTop = 0 })
@@ -191,6 +221,20 @@ export default function App() {
   const sideWidgets = side.filter((n) => n.t === 'w')
   const sideOther = side.filter((n) => n.t !== 'w')
   const ready = data && data.slug === route.slug && data.competition === dc
+  const ti = ready ? data.body.findIndex((n) => n.t === 'tabs') : -1
+  const tabsNode = ti >= 0 ? data.body[ti] : null
+  const pickSection = (k) => {
+    setSec(k)
+    // bring the chosen section's start up to just under the sticky Sections bar
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = secTop.current
+      if (!el) return
+      const nav = document.querySelector('.secnav')
+      const stuck = nav ? (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight : 0
+      el.style.scrollMarginTop = `${stuck + 14}px`
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }))
+  }
 
   return (
     <DashCtx.Provider value={ctx}>
@@ -250,6 +294,7 @@ export default function App() {
             {route.slug === 'home' && !edition && <Gallery comp={comp} onSelect={selectEdition} />}
             {err && <div className="alert error">{err}</div>}
             {ready && data.notes?.length > 0 && <div className="alert info">{data.notes[0]}</div>}
+            {tabsNode && <SectionNav labels={tabsNode.labels} active={Math.min(sec, tabsNode.labels.length - 1)} onPick={pickSection} />}
             {ready && (
               <>
                 {side.length > 0 && (
@@ -266,7 +311,17 @@ export default function App() {
                   </section>
                 )}
                 <div className="page" key={`${comp.code}|${route.slug}|${route.edition}`}>
-                  <Nodes nodes={data.body} ctx={ctx} />
+                  {tabsNode ? (
+                    <>
+                      <Nodes nodes={data.body.slice(0, ti)} ctx={ctx} />
+                      <div ref={secTop} className="secpanel" key={`sec${sec}`}>
+                        <Nodes nodes={tabsNode.items[Math.min(sec, tabsNode.items.length - 1)]} ctx={ctx} />
+                      </div>
+                      <Nodes nodes={data.body.slice(ti + 1)} ctx={ctx} />
+                    </>
+                  ) : (
+                    <Nodes nodes={data.body} ctx={ctx} />
+                  )}
                 </div>
               </>
             )}

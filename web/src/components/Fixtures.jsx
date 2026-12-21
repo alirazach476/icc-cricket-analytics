@@ -38,37 +38,48 @@ const scoreText = (inns) =>
 function Card({ f, onOpen }) {
   const played = f.teams.some((t) => t.innings.length)
   const dim = ['Abandoned', 'No result', 'Upcoming'].includes(f.status)
+  const st = stageInfo(f.stage)
+  const meta = [f.no ? `Match ${f.no}` : null, f.group && f.group !== 'Overall' ? f.group : null].filter(Boolean).join(' · ')
+  const where = [f.venue, f.city].filter((x, i, a) => x && a.indexOf(x) === i && !(i === 1 && a[0] && a[0].endsWith(x))).join(', ')
   return (
-    <button className={`fx-card s-${f.status.toLowerCase().replace(/\s/g, '-')}`} onClick={() => onOpen(f.id)} aria-label={`${f.teams[0].name} v ${f.teams[1].name}, ${f.result}`}>
+    <button
+      className={`fx-card s-${f.status.toLowerCase().replace(/\s/g, '-')} ${st.ko ? 'ko' : ''}`}
+      style={{ '--c1': teamColor(f.teams[0].name), '--c2': teamColor(f.teams[1].name) }}
+      onClick={() => onOpen(f.id)}
+      aria-label={`${f.teams[0].name} v ${f.teams[1].name}, ${f.result}`}
+    >
       <div className="fx-top">
-        <span className={`fx-stage ${stageInfo(f.stage).ko ? 'ko' : ''}`}>{stageInfo(f.stage).ko ? `${stageInfo(f.stage).short} · ${stageInfo(f.stage).long}` : (f.stage || 'Match')}</span>
-        {f.no && <span>Match {f.no}</span>}
-        {f.group && f.group !== 'Overall' && <span>{f.group}</span>}
+        <span className={`fx-stage ${st.ko ? 'ko' : ''}`}>{st.ko ? st.long : f.stage || 'Match'}</span>
+        {meta && <span className="fx-meta">{meta}</span>}
         <span className="fx-date"><Calendar size={12} /> {fmtDate(f.date)}</span>
-        <span className={`fx-status ${dim ? 'dim' : ''}`}>{f.status}</span>
       </div>
       <div className="fx-teams">
-        {f.teams.map((t) => {
+        {f.teams.map((t, i) => {
           const win = f.winner && f.winner === t.name
+          const lose = f.winner && !win
           const last = t.innings[t.innings.length - 1]
           return (
-            <div key={t.name} className={`fx-team ${win ? 'win' : ''}`} style={{ '--tc': teamColor(t.name) }}>
-              <Flag team={t.name} h={26} className="fx-flag" />
-              <b className="fx-name">{t.name}</b>
-              {win && <Crown size={14} className="fx-crown" aria-label="winner" />}
-              <span className="fx-score">{played && t.innings.length ? scoreText(t.innings) : <i>{f.status === 'Upcoming' ? 'v' : '–'}</i>}</span>
-              <small className="fx-ov">{last && last.overs ? `${last.overs} ov` : ''}</small>
-            </div>
+            <React.Fragment key={t.name}>
+              {i === 1 && <div className="fx-vs"><span>vs</span></div>}
+              <div className={`fx-team ${win ? 'win' : ''} ${lose ? 'lose' : ''}`} style={{ '--tc': teamColor(t.name) }}>
+                <span className="fx-flagwrap"><Flag team={t.name} h={24} className="fx-flag" /></span>
+                <span className="fx-nm">
+                  <b className="fx-name">{t.name}</b>
+                  {win && <span className="fx-won"><Crown size={11} /> WON</span>}
+                </span>
+                <span className="fx-score">
+                  <b>{played && t.innings.length ? scoreText(t.innings) : <i>{f.status === 'Upcoming' ? 'TBC' : '–'}</i>}</b>
+                  {last && last.overs ? <small>{last.overs} overs</small> : null}
+                </span>
+              </div>
+            </React.Fragment>
           )
         })}
       </div>
-      <div className="fx-result">
-        <span>{f.result}</span>
-        <ChevronRight size={16} />
-      </div>
+      <div className={`fx-result ${dim ? 'dim' : ''}`}>{f.result}</div>
       <div className="fx-venue">
-        <MapPin size={12} /> {[f.venue, f.city].filter(Boolean).join(', ') || 'Venue not recorded'}
-        {f.bbb && <em title="Ball-by-ball available">ball by ball</em>}
+        <span className="fx-where"><MapPin size={12} /> {where || 'Venue not recorded'}</span>
+        <span className="fx-open">Scorecard <ChevronRight size={14} /></span>
       </div>
     </button>
   )
