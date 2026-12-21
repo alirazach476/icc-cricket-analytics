@@ -84,7 +84,7 @@ def main() -> None:
         "from server.api import app  # noqa: E402,F401\n",
         encoding="utf-8",
     )
-    reqs = [f"{p}=={metadata.version(p)}" for p in PINNED] + ["xgboost-cpu==" + metadata.version("xgboost"), "tenacity>=8", "python-dotenv>=1"]
+    reqs = [f"{p}=={metadata.version(p)}" for p in PINNED] + ["tenacity>=8", "python-dotenv>=1"]  # xgboost is training-only
     (OUT / "requirements.txt").write_text("\n".join(reqs) + "\n", encoding="utf-8")
     nl = chr(10)
     (OUT / "pyproject.toml").write_text(
@@ -98,7 +98,7 @@ def main() -> None:
             {
                 # run the function in Mumbai: the dashboard is used from South Asia (default is Washington)
                 "regions": ["bom1"],
-                "functions": {"index.py": {"maxDuration": 60, "excludeFiles": "{**/tests/**,**/__pycache__/**,**/*.pyc,**/plotly/package_data/datasets/**}"}},
+                "functions": {"index.py": {"maxDuration": 60, "excludeFiles": "{public/**,**/tests/**,**/__pycache__/**,**/*.pyc,**/plotly/package_data/datasets/**}"}},
                 "headers": [
                     {"source": "/assets/(.*)", "headers": cache("public, max-age=31536000, immutable")},
                     {"source": "/logos/(.*)", "headers": cache("public, max-age=86400")},

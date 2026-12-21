@@ -36,7 +36,10 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBClassifier
+try:  # training only: the deployed dashboard reads saved predictions and ships without xgboost
+    from xgboost import XGBClassifier
+except ImportError:  # pragma: no cover
+    XGBClassifier = None
 
 from src.features.match_features import (
     FEATURES_SCORE,
@@ -50,7 +53,7 @@ SEED = 42
 
 
 def winner_models() -> dict:
-    return {
+    models = {
         "logistic": make_pipeline(StandardScaler(), LogisticRegression(C=0.3, max_iter=1000)),
         "random_forest": RandomForestClassifier(
             n_estimators=300, min_samples_leaf=12, max_features="sqrt", random_state=SEED, n_jobs=1
@@ -63,7 +66,9 @@ def winner_models() -> dict:
             l2_regularization=1.0,
             random_state=SEED,
         ),
-        "xgboost": XGBClassifier(
+    }
+    if XGBClassifier is not None:
+        models["xgboost"] = XGBClassifier(
             n_estimators=150,
             max_depth=2,
             learning_rate=0.05,
@@ -74,8 +79,8 @@ def winner_models() -> dict:
             random_state=SEED,
             n_jobs=1,
             verbosity=0,
-        ),
-    }
+        )
+    return models
 
 
 def score_models() -> dict:
